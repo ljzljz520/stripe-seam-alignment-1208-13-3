@@ -8,7 +8,8 @@
     "gen": "node scripts/gen-data.mjs",
     "detect": "node src/detect-cli.mjs",
     "verify": "node src/acceptance.mjs",
-    "test": "node src/acceptance.mjs",
+    "test": "node src/acceptance.mjs && node src/patch-acceptance.mjs",
+    "patch": "node src/patch-acceptance.mjs",
     "bench": "node src/acceptance.mjs --bench-only",
     "start": "node src/server.mjs"
   },

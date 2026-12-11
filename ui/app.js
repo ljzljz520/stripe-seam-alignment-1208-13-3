@@ -676,10 +676,11 @@ $('btnReset').addEventListener('click', () => {
 window.addEventListener('keydown', (evt) => {
   const tag = (evt.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-  if ($('reportModal').hidden === false) {
-    if (evt.key === 'Escape') closeModal();
-    return;
+  if (evt.key === 'Escape') {
+    if (patchState.open) { closePatchModal(); return; }
+    if ($('reportModal').hidden === false) { closeModal(); return; }
   }
+  if ($('reportModal').hidden === false || patchState.open) return;
   const step = evt.shiftKey ? 1 : 0.1;
   const rotStep = evt.shiftKey ? 0.5 : 0.05;
   let handled = true;
@@ -791,6 +792,400 @@ $('btnRunAcceptance').addEventListener('click', async (evt) => {
     btn.textContent = '运行 6 万次双引擎验收';
   }
 });
+
+/* ---------------- 单片补裁申请 ---------------- */
+
+const patchState = {
+  open: false,
+  pairId: 'P01',
+  brokenSide: 'R',
+  seamstressId: 'tailor-A',
+  search: null,       // /api/patch/search 返回
+  selectedId: null,   // 当前核对的可签发段
+  inspect: null,      // /api/patch/inspect 返回
+  locks: [],
+  stripLayout: null,
+};
+
+const patchModal = $('patchModal');
+const patchCanvas = $('patchCanvas');
+const patchCtx = patchCanvas.getContext('2d');
+
+function openPatchModal() {
+  patchState.open = true;
+  patchModal.hidden = false;
+  fillPatchPairs();
+  syncPatchSideLabels();
+  resizePatchCanvas();
+  refreshLocks();
+}
+
+function closePatchModal() { patchState.open = false; patchModal.hidden = true; }
+
+function fillPatchPairs() {
+  const sel = $('patchPair');
+  if (sel.options.length) { sel.value = patchState.pairId; return; }
+  for (const p of state.pairs?.pairs || []) {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `${p.id} · ${p.name}`;
+    sel.appendChild(opt);
+  }
+  sel.value = patchState.pairId;
+  sel.addEventListener('change', () => { patchState.pairId = sel.value; patchState.search = null; patchState.selectedId = null; });
+}
+
+function syncPatchSideLabels() {
+  // 左右两颗单选项按当前纸样标注“左片 / 右片”，被选中的就是“裁坏的一边”。
+  document.querySelectorAll('.side-opt').forEach((el) => {
+    const input = el.querySelector('input');
+    el.classList.toggle('broken', input.checked);
+  });
+}
+
+function patchSideMeta() {
+  const pair = state.pairById.get(patchState.pairId);
+  const broken = patchState.brokenSide;
+  const retained = broken === 'L' ? 'R' : 'L';
+  return { pair, broken, retained };
+}
+
+function resizePatchCanvas() {
+  if (!patchCanvas || patchModal.hidden) return;
+  const rect = patchCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  patchCanvas.width = Math.round(rect.width * dpr);
+  patchCanvas.height = Math.round(rect.height * dpr);
+  patchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawPatchRoll();
+}
+
+function drawPatchRoll() {
+  const ctx = patchCtx;
+  const w = patchCanvas.clientWidth || 600;
+  const h = patchCanvas.clientHeight || 340;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#0b1220';
+  ctx.fillRect(0, 0, w, h);
+  const s = patchState.search;
+  const padX = 30, padY = 30, plotW = w - padX - 16, plotH = h - padY - 42;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(padX, padY, plotW, plotH);
+
+  if (!s || !s.strip) {
+    ctx.fillStyle = 'rgba(148,163,184,0.6)';
+    ctx.font = '12px ui-monospace, monospace';
+    ctx.fillText('搜索后在此显示整卷余布剖视（可滚动查看每段对花状态）', padX + 12, padY + plotH / 2);
+  } else {
+    patchState.stripLayout = drawStrip(s.strip, padX, padY, plotW, plotH);
+  }
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11px ui-monospace, monospace';
+  const range = s?.strip ? `余布段 ${s.strip.start + 1}–${Math.min(s.segmentCount, s.strip.end)}（共 ${s.segmentCount.toLocaleString()} 段）` : '余布长度 →';
+  ctx.fillText(range, padX, padY - 10);
+  drawStripLegend(ctx, padX, padY + plotH + 15);
+}
+
+function drawStrip(strip, padX, padY, plotW, plotH) {
+  const ctx = patchCtx;
+  const itemW = Math.max(3, plotW / strip.codes.length);
+  const layout = { padX, padY, plotW, plotH, itemW };
+  for (let i = 0; i < strip.codes.length; i++) {
+    const x = padX + i * itemW;
+    const seg = strip.segments[i];
+    const color = STRIP_COLORS[strip.codes[i]] || STRIP_COLORS.scrap;
+    const barH = plotH * (0.28 + 0.62 * (seg.hFrac == null ? 1 : seg.hFrac));
+    ctx.fillStyle = color;
+    ctx.fillRect(x, padY + (plotH - barH), Math.max(2, itemW - 0.6), barH);
+    if (seg.id === patchState.selectedId) {
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, padY + (plotH - barH), Math.max(2, itemW - 0.6), barH);
+    }
+  }
+  return layout;
+}
+
+const STRIP_COLORS = {
+  ok: '#22c55e', locked: '#2563eb', offbyone: '#ef4444', halfcell: '#f97316',
+  flaw: '#a855f7', short: '#64748b', scrap: 'rgba(148,163,184,0.12)',
+};
+const STRIP_LABELS = [
+  ['ok', '可签发'], ['locked', '已锁'], ['offbyone', '错开整条纹(拒)'],
+  ['halfcell', '错开半格(拒)'], ['flaw', '接缝瑕疵(拒)'], ['short', '长度不足(拒)'], ['scrap', '其它相位不合'],
+];
+
+function drawStripLegend(ctx, x, y) {  ctx.font = '10.5px ui-monospace, monospace';
+  ctx.textBaseline = 'middle';
+  let cx = x;
+  for (const [code, label] of STRIP_LABELS) {
+    ctx.fillStyle = STRIP_COLORS[code];
+    ctx.fillRect(cx, y - 4.5, 9, 9);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(label, cx + 13, y);
+    cx += 13 + ctx.measureText(label).width + 14;
+  }
+  ctx.textBaseline = 'alphabetic';
+}
+
+// 整卷最长 1 万段，画布最多绘 960 格；滚轮/拖动条形可在窗口内前后翻看。
+function moveStrip(dirFraction) {
+  const s = patchState.search;
+  if (!s || !s.strip) return;
+  const len = s.strip.step * s.strip.codes.length;
+  const step = Math.max(1, Math.round(len * (dirFraction || 0.5)));
+  const center = s.strip.start + len / 2 + step;
+  fetchPatchStrip(Math.round(center));
+}
+
+async function fetchPatchStrip(centerIndex) {
+  const s = patchState.search;
+  if (!s) return;
+  const res = await fetch('/api/patch/strip', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pairId: patchState.pairId, brokenSide: patchState.brokenSide, center: centerIndex }),
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  s.strip = data.strip;
+  drawPatchRoll();
+}
+
+async function runPatchSearch() {
+  patchState.pairId = $('patchPair').value;
+  patchState.brokenSide = document.querySelector('input[name="patchSide"]:checked')?.value || 'R';
+  patchState.seamstressId = ($('patchSeamstress').value || 'tailor-A').trim();
+  syncPatchSideLabels();
+  const btn = $('btnPatchSearch');
+  btn.disabled = true;
+  btn.textContent = '整卷搜索中…';
+  $('patchSummary').textContent = '正在整卷余布内搜索可严丝合缝的补片位置…';
+  try {
+    const res = await fetch('/api/patch/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pairId: patchState.pairId, brokenSide: patchState.brokenSide }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    patchState.search = data;
+    patchState.selectedId = data.candidates?.[0]?.id || null;
+    patchState.inspect = null;
+    renderPatchSummary();
+    drawPatchRoll();
+    if (patchState.selectedId) await inspectPatchSegment(patchState.selectedId);
+    else $('patchDetail').innerHTML = '<div class="muted">整卷余布中没有可签发的补片位置（可能整卷相位都不合）。</div>';
+    await refreshLocks();
+  } catch (err) {
+    $('patchSummary').textContent = `搜索失败：${err.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '搜索余布对花位';
+  }
+}
+
+function renderPatchSummary() {
+  const s = patchState.search;
+  const meta = patchSideMeta();
+  if (!s) return;
+  const rej = s.rejectionCounts || {};
+  const reasonZh = {
+    stripe_phase: '相位差超容差',
+    stripe_index_shifted: '错开整条纹',
+    stripe_mismatch: '交点残差超差',
+    stripe_coverage: '条纹覆盖不足',
+    patch_too_short: '余布段太短',
+    seam_flaw: '接缝交点有瑕疵',
+  };
+  const rejHtml = Object.entries(rej)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([k, v]) => `<span class="patch-stat"><b>${v}</b> ${reasonZh[k] || k}</span>`)
+    .join('');
+  $('patchSummary').innerHTML = `
+    <div><b>${s.pairId}</b> · 已选裁坏 <b>${meta.broken === 'L' ? '左片 L' : '右片 R'}</b>，
+    用 <b>${meta.retained === 'L' ? '左片 L' : '右片 R'}</b> 作留存半片，在 <b>${s.segmentCount.toLocaleString()}</b> 段整卷余布中搜得
+    <b style="color:#b45309">${s.issuableCount.toLocaleString()}</b> 处可严丝合缝的补片位（${s.elapsedMs} ms，${s.workers} 核）。</div>
+    <div class="patch-stats">
+      <span class="patch-stat ok"><b>${s.issuableCount.toLocaleString()}</b> 可签发</span>
+      <span class="patch-stat ${s.offByOneIssued ? 'bad' : ''}"><b>${s.offByOneIssued}</b> 错开一条纹被误签发</span>
+      ${rejHtml}
+    </div>`;
+}
+
+async function inspectPatchSegment(id) {
+  patchState.selectedId = id;
+  const idx = Number(String(id).replace(/^S/, ''));
+  $('patchDetail').innerHTML = '<div class="muted">核对接缝交点…</div>';
+  const res = await fetch('/api/patch/inspect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pairId: patchState.pairId, brokenSide: patchState.brokenSide, index: idx }),
+  });
+  const data = await res.json();
+  if (!res.ok) { $('patchDetail').innerHTML = `<div class="muted">核对失败：${data.error || res.status}</div>`; return; }
+  patchState.inspect = data;
+  renderPatchDetail();
+  drawPatchRoll();
+}
+
+function renderPatchDetail() {
+  const d = patchState.inspect;
+  if (!d) return;
+  const v = d.native;
+  const ok = v.issuable;
+  const rows = (d.seamPairs || []).slice(0, 400).map((p) => {
+    const bad = p.residual > TOL.stripe;
+    return `<tr${bad ? ' style="color:#b91c1c;font-weight:700"' : ''}><td>#${p.k}</td><td>${p.retainedY.toFixed(3)}</td><td>${p.patchY.toFixed(3)}</td><td>${p.residual.toFixed(4)}</td></tr>`;
+  }).join('');
+  const reasons = (v.reasons || []).join(' / ') || '—';
+  $('patchDetail').innerHTML = `
+    <h3>补片 ${d.segment.id}（第 ${d.segment.index + 1} 段）</h3>
+    <div class="patch-verdict ${ok ? 'ok' : 'bad'}">${ok ? '复核通过 · 可签发' : '复核不通过 · 严禁签发'}</div>
+    <div class="patch-cs">
+      相位误差 <b>${v.phaseErr.toFixed(3)} mm</b> · 条纹序号偏移 <b>${v.kShift}</b><br/>
+      最大交点残差 <b>${v.maxResidualMM === null ? '∞' : v.maxResidualMM.toFixed(4)} mm</b> · 配对 <b>${v.matched}</b> 条<br/>
+      判定原因 <b>${reasons}</b><br/>
+      原生/参照一致 <b>${d.parity ? '是' : '否'}</b>
+    </div>
+    <h3>接缝条纹交点逐条核对</h3>
+    <div class="patch-seamlist">
+      <table>
+        <thead><tr><th>条纹 k</th><th>留存 y</th><th>补片 y</th><th>残差 mm</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="4">无交点</td></tr>'}</tbody>
+      </table>
+    </div>
+    <button class="btn ${ok ? 'btn-primary' : 'btn-ghost'}" id="btnPatchLock" ${ok ? '' : 'disabled'}>
+      ${d.locked ? '该段已被锁定' : ok ? '确认无误 · 锁定该段余布' : '未通过复核，不能锁料'}
+    </button>
+    <div class="lock-note">落锁前会再次原生复核；两人同时锁同一段只有一份成功。</div>`;
+  $('btnPatchLock').addEventListener('click', lockSelectedPatch);
+}
+
+async function lockSelectedPatch() {
+  const id = patchState.selectedId;
+  if (!id) return;
+  const btn = $('btnPatchLock');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/patch/lock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pairId: patchState.pairId,
+        brokenSide: patchState.brokenSide,
+        segmentId: id,
+        seamstressId: patchState.seamstressId,
+      }),
+    });
+    const data = await res.json();
+    if (res.status === 409) {
+      btn.textContent = `已被 ${data.conflict?.seamstressId || '他人'} 锁定`;
+      btn.className = 'btn btn-danger';
+    } else if (!res.ok) {
+      btn.textContent = `落锁被拒：${(data.rejection?.reasons || []).join('/') || data.error}`;
+      btn.className = 'btn btn-ghost';
+    } else {
+      btn.textContent = `已锁定 · ${patchState.seamstressId}`;
+      btn.className = 'btn btn-primary';
+      patchState.locks = data.locks || patchState.locks;
+      renderLocks();
+      await inspectPatchSegment(id);
+      return;
+    }
+    patchState.locks = data.locks || patchState.locks;
+    renderLocks();
+  } catch (err) {
+    btn.textContent = `落锁失败：${err.message}`;
+  } finally {
+    btn.disabled = true;
+  }
+}
+
+async function refreshLocks() {
+  try {
+    const res = await fetch('/api/patch/locks');
+    const data = await res.json();
+    patchState.locks = data.locks || [];
+    renderLocks();
+  } catch { /* ignore */ }
+}
+
+function renderLocks() {
+  const list = $('patchLockList');
+  const locks = patchState.locks || [];
+  $('patchLockCount').textContent = `${locks.length} 段`;
+  $('patchLockCount').className = 'badge ' + (locks.length ? 'badge-warn' : 'badge-ok');
+  if (!locks.length) { list.innerHTML = '<span class="muted">暂无锁料</span>'; return; }
+  list.innerHTML = locks.map((l) => `
+    <div class="lock-row">
+      <span class="lock-k">${l.pairId} · ${l.brokenSide === 'L' ? '左片' : '右片'} · ${l.segmentId}</span>
+      <span class="lock-owner">${l.seamstressId}</span>
+      <button class="btn btn-ghost" data-unlock="${l.pairId}|${l.brokenSide}|${l.segmentId}">解锁</button>
+    </div>`).join('');
+  list.querySelectorAll('[data-unlock]').forEach((btn) =>
+    btn.addEventListener('click', () => unlockPatch(btn.dataset.unlock)));
+}
+
+async function unlockPatch(key) {
+  const res = await fetch('/api/patch/unlock', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key, seamstressId: patchState.seamstressId }),
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(`解锁失败：${data.reason || data.error || res.status}（只有持锁裁缝可解锁）`); return; }
+  patchState.locks = data.locks || [];
+  renderLocks();
+  if (patchState.selectedId) await inspectPatchSegment(patchState.selectedId);
+}
+
+// 余布剖视点击：命中哪一段就核对哪一段。
+patchCanvas.addEventListener('click', (evt) => {
+  const s = patchState.search;
+  const layout = patchState.stripLayout;
+  if (!s || !s.strip || !layout) return;
+  const rect = patchCanvas.getBoundingClientRect();
+  const x = evt.clientX - rect.left;
+  const y = evt.clientY - rect.top;
+  if (x < layout.padX || x > layout.padX + layout.plotW) return;
+  if (y < layout.padY || y > layout.padY + layout.plotH) return;
+  const i = Math.min(s.strip.segments.length - 1, Math.floor((x - layout.padX) / layout.itemW));
+  const seg = s.strip.segments[i];
+  if (seg) inspectPatchSegment(seg.id);
+});
+
+patchCanvas.addEventListener('mousemove', (evt) => {
+  if (!patchState.search) return;
+  const layout = patchState.stripLayout;
+  if (!layout) return;
+  const rect = patchCanvas.getBoundingClientRect();
+  const x = evt.clientX - rect.left;
+  const y = evt.clientY - rect.top;
+  const inside = x >= layout.padX && x <= layout.padX + layout.plotW && y >= layout.padY && y <= layout.padY + layout.plotH;
+  const seg = inside ? patchState.search.strip.segments[Math.floor((x - layout.padX) / layout.itemW)] : null;
+  patchCanvas.title = seg ? `${seg.id} · ${seg.label} · 残差 ${seg.residual == null ? '∞' : seg.residual.toFixed(3)} mm` : '';
+  patchCanvas.style.cursor = inside ? 'pointer' : 'default';
+});
+
+patchCanvas.addEventListener('mouseleave', () => { patchCanvas.title = ''; patchCanvas.style.cursor = 'default'; });
+
+patchCanvas.addEventListener('wheel', (evt) => {
+  if (!patchState.search?.strip) return;
+  evt.preventDefault();
+  // 向下滚看后段、向上滚看前段。
+  moveStrip(evt.deltaY > 0 ? 0.4 : -0.4);
+}, { passive: false });
+
+$('btnPatchApply').addEventListener('click', openPatchModal);
+$('btnClosePatchModal').addEventListener('click', closePatchModal);
+patchModal.addEventListener('click', (e) => { if (e.target === patchModal) closePatchModal(); });
+$('btnPatchSearch').addEventListener('click', runPatchSearch);
+document.querySelectorAll('input[name="patchSide"]').forEach((el) =>
+  el.addEventListener('change', () => { syncPatchSideLabels(); patchState.search = null; patchState.selectedId = null; drawPatchRoll(); }));
+window.addEventListener('resize', () => resizePatchCanvas());
 
 /* ---------------- 启动 ---------------- */
 

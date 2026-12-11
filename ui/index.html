@@ -28,6 +28,7 @@
     <div class="top-actions">
       <span id="reportChip" class="report-chip" title="最近一次 60000 摆位验收报告">验收报告：未运行</span>
       <button id="btnRunAcceptance" class="btn btn-primary">运行 6 万次双引擎验收</button>
+      <button id="btnPatchApply" class="btn btn-patch" title="裁坏的半边从余布里找补片：先搜索对花位，确认后锁料">单片补裁申请</button>
     </div>
   </header>
 
@@ -144,6 +145,48 @@
       </section>
     </aside>
   </main>
+
+  <div id="patchModal" class="modal-backdrop" hidden>
+    <div class="modal patch-modal">
+      <div class="modal-head">
+        <h2>单片补裁申请 · 余布对花搜索与锁料</h2>
+        <button id="btnClosePatchModal" class="btn btn-ghost">关闭</button>
+      </div>
+      <div class="patch-body">
+        <div class="patch-config">
+          <label>补裁纸样
+            <select id="patchPair"></select>
+          </label>
+          <div class="side-pick" role="radiogroup" aria-label="选择裁坏的一边">
+            <span class="side-label">哪边裁坏了</span>
+            <label class="side-opt"><input type="radio" name="patchSide" value="L" /> 左片 L</label>
+            <label class="side-opt"><input type="radio" name="patchSide" value="R" checked /> 右片 R</label>
+          </div>
+          <label>裁缝标识
+            <input id="patchSeamstress" class="text-input" value="tailor-A" maxlength="32" />
+          </label>
+          <button id="btnPatchSearch" class="btn btn-primary">搜索余布对花位</button>
+        </div>
+
+        <div id="patchSummary" class="patch-summary muted">选择裁坏的一边，系统将在整卷余布中找出能与留存半片严丝合缝的补片位置。</div>
+
+        <div class="patch-grid">
+          <div class="patch-canvas-wrap">
+            <canvas id="patchCanvas"></canvas>
+            <div id="patchCanvasHint" class="patch-canvas-hint">滚轮或点击前后翻看整卷余布</div>
+          </div>
+          <div class="patch-detail" id="patchDetail">
+            <div class="muted">点击左侧任一可签发候选，核对接缝上的每处条纹交点。</div>
+          </div>
+        </div>
+
+        <div class="patch-locks">
+          <div class="card-head"><h2>已锁余布段</h2><span id="patchLockCount" class="badge badge-ok">0 段</span></div>
+          <div id="patchLockList" class="patch-lock-list muted">暂无锁料</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="reportModal" class="modal-backdrop" hidden>
     <div class="modal">
