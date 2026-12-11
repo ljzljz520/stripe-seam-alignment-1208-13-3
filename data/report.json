@@ -1,0 +1,816 @@
+{
+  "generatedAt": "2026-12-11T00:33:41.893Z",
+  "environment": {
+    "node": "v22.23.4",
+    "platform": "linux",
+    "arch": "arm64",
+    "hostCores": 10,
+    "batchWorkers": 4
+  },
+  "spec": {
+    "pairCount": 18,
+    "placementCount": 60000,
+    "orderSeed": 1366982161,
+    "order": "P01..P18 轮转；同一 seq 数组先后送入两引擎",
+    "physicalErrorGateMM": 0.15,
+    "batchTimeGateMS": 2000,
+    "ratioGate": "nativeBatchMs < referenceMs / 3",
+    "coordinateCompareTolMM": 1e-9
+  },
+  "parity": {
+    "checked": 60000,
+    "mismatches": 0,
+    "mismatchSamples": [],
+    "maxCoordinateDiffMM": 0,
+    "sewableCounts": {
+      "reference": 793,
+      "batch": 793
+    },
+    "crossingTotals": {
+      "reference": 86346,
+      "batch": 86346
+    },
+    "perfect": true
+  },
+  "physical": {
+    "readings": 2970,
+    "maxAbsErrorMM": 0.05656854249493264,
+    "meanAbsErrorMM": 0.031168410153876003,
+    "gateMM": 0.15,
+    "pass": true,
+    "worst": [
+      {
+        "pairId": "P01",
+        "stripeId": "P01-L-S56",
+        "measured": [
+          219.96,
+          338.96
+        ],
+        "computed": [
+          220,
+          339
+        ],
+        "errorMM": 0.05656854249493264
+      },
+      {
+        "pairId": "P02",
+        "stripeId": "P02-L-S44",
+        "measured": [
+          224.04,
+          311.46
+        ],
+        "computed": [
+          224,
+          311.5
+        ],
+        "errorMM": 0.05656854249493264
+      },
+      {
+        "pairId": "P02",
+        "stripeId": "P02-R-S67",
+        "measured": [
+          224.04,
+          472.46
+        ],
+        "computed": [
+          224,
+          472.5
+        ],
+        "errorMM": 0.05656854249493264
+      },
+      {
+        "pairId": "P03",
+        "stripeId": "P03-L-S49",
+        "measured": [
+          218.96,
+          395.96
+        ],
+        "computed": [
+          219,
+          396
+        ],
+        "errorMM": 0.05656854249493264
+      },
+      {
+        "pairId": "P04",
+        "stripeId": "P04-R-S64",
+        "measured": [
+          215.96,
+          451.46
+        ],
+        "computed": [
+          216,
+          451.5
+        ],
+        "errorMM": 0.05656854249493264
+      },
+      {
+        "pairId": "P06",
+        "stripeId": "P06-R-S70",
+        "measured": [
+          208.04,
+          493.54
+        ],
+        "computed": [
+          208,
+          493.5
+        ],
+        "errorMM": 0.05656854249493264
+      },
+      {
+        "pairId": "P08",
+        "stripeId": "P08-R-S47",
+        "measured": [
+          235.96,
+          332.54
+        ],
+        "computed": [
+          236,
+          332.5
+        ],
+        "errorMM": 0.05656854249493264
+      },
+      {
+        "pairId": "P09",
+        "stripeId": "P09-R-S68",
+        "measured": [
+          241.96,
+          410.96
+        ],
+        "computed": [
+          242,
+          411
+        ],
+        "errorMM": 0.05656854249493264
+      }
+    ]
+  },
+  "trap": {
+    "plantedPairId": "P13",
+    "detectedIds": [
+      "P13"
+    ],
+    "exactlyOne": true,
+    "row": {
+      "pairId": "P13",
+      "index": 12,
+      "name": "条纹纸样 P13",
+      "pitchMM": 16,
+      "halfCellMM": 8,
+      "edgeFlushMM": 0,
+      "edgePoseSeamGapMM": 20,
+      "phaseOffsetAtEdgeMM": 8,
+      "seamGapMM": 0,
+      "seamAngleDeg": 0,
+      "seamAlongMM": 0,
+      "phaseOffsetAtSeamMM": 8,
+      "stripeMaxResidualMM": 8,
+      "sewableAtSeamPose": false,
+      "reasonsAtSeamPose": [
+        "stripe_mismatch"
+      ],
+      "falseAlignment": true
+    },
+    "allRows": [
+      {
+        "pairId": "P01",
+        "index": 0,
+        "name": "条纹纸样 P01",
+        "pitchMM": 6,
+        "halfCellMM": 3,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 20,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P02",
+        "index": 1,
+        "name": "条纹纸样 P02",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P03",
+        "index": 2,
+        "name": "条纹纸样 P03",
+        "pitchMM": 8,
+        "halfCellMM": 4,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 28,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P04",
+        "index": 3,
+        "name": "条纹纸样 P04",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P05",
+        "index": 4,
+        "name": "条纹纸样 P05",
+        "pitchMM": 6,
+        "halfCellMM": 3,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 20,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P06",
+        "index": 5,
+        "name": "条纹纸样 P06",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P07",
+        "index": 6,
+        "name": "条纹纸样 P07",
+        "pitchMM": 8,
+        "halfCellMM": 4,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 28,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P08",
+        "index": 7,
+        "name": "条纹纸样 P08",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P09",
+        "index": 8,
+        "name": "条纹纸样 P09",
+        "pitchMM": 6,
+        "halfCellMM": 3,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 20,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P10",
+        "index": 9,
+        "name": "条纹纸样 P10",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P11",
+        "index": 10,
+        "name": "条纹纸样 P11",
+        "pitchMM": 8,
+        "halfCellMM": 4,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 28,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P12",
+        "index": 11,
+        "name": "条纹纸样 P12",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P13",
+        "index": 12,
+        "name": "条纹纸样 P13",
+        "pitchMM": 16,
+        "halfCellMM": 8,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 20,
+        "phaseOffsetAtEdgeMM": 8,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 8,
+        "stripeMaxResidualMM": 8,
+        "sewableAtSeamPose": false,
+        "reasonsAtSeamPose": [
+          "stripe_mismatch"
+        ],
+        "falseAlignment": true
+      },
+      {
+        "pairId": "P14",
+        "index": 13,
+        "name": "条纹纸样 P14",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P15",
+        "index": 14,
+        "name": "条纹纸样 P15",
+        "pitchMM": 8,
+        "halfCellMM": 4,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 28,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P16",
+        "index": 15,
+        "name": "条纹纸样 P16",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P17",
+        "index": 16,
+        "name": "条纹纸样 P17",
+        "pitchMM": 6,
+        "halfCellMM": 3,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 20,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      },
+      {
+        "pairId": "P18",
+        "index": 17,
+        "name": "条纹纸样 P18",
+        "pitchMM": 7,
+        "halfCellMM": 3.5,
+        "edgeFlushMM": 0,
+        "edgePoseSeamGapMM": 24,
+        "phaseOffsetAtEdgeMM": 0,
+        "seamGapMM": 0,
+        "seamAngleDeg": 0,
+        "seamAlongMM": 0,
+        "phaseOffsetAtSeamMM": 0,
+        "stripeMaxResidualMM": 0,
+        "sewableAtSeamPose": true,
+        "reasonsAtSeamPose": [],
+        "falseAlignment": false
+      }
+    ],
+    "pass": true
+  },
+  "timing": {
+    "referencePerStripeMs": 7959.49054499995,
+    "nativeBatchMs": 1187.2569589999039,
+    "speedupVsReference": 6.704100982237826,
+    "batchVsReferenceRatio": 0.14916243097313855,
+    "batchUnder2s": true,
+    "ratioUnderOneThird": true
+  },
+  "gates": {
+    "parity": true,
+    "physical": true,
+    "trap": true,
+    "batchUnder2s": true,
+    "speedRatio": true
+  },
+  "pass": true,
+  "sampleOutputs": [
+    {
+      "index": 0,
+      "placement": {
+        "i": 0,
+        "pair": 0,
+        "mode": "edge",
+        "x": 227.5585076957941,
+        "y": -6.672156203538179,
+        "theta": 0.0017604814024311036
+      },
+      "reference": {
+        "i": 0,
+        "pair": "P01",
+        "mode": "edge",
+        "pose": {
+          "x": 227.5585076957941,
+          "y": -6.672156203538179,
+          "theta": 0.0017604814024311036
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 16.73458732857401,
+          "angleDeg": 0.10086815427057383,
+          "alongMM": -6.654551398607619,
+          "overlapMM": 461.3447233666039,
+          "seamLengthMM": 468
+        },
+        "reg": {
+          "matchedPairs": 77,
+          "maxResidualMM": 18.772275410809808,
+          "phaseOffsetMM": -6.654909367060924
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_angle",
+          "seam_along",
+          "seam_overlap",
+          "stripe_mismatch"
+        ]
+      },
+      "nativeBatch": {
+        "i": 0,
+        "pair": "P01",
+        "mode": "edge",
+        "pose": {
+          "x": 227.5585076957941,
+          "y": -6.672156203538179,
+          "theta": 0.0017604814024311036
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 16.73458732857401,
+          "angleDeg": 0.10086815427057383,
+          "alongMM": -6.654551398607619,
+          "overlapMM": 461.3447233666039,
+          "seamLengthMM": 468
+        },
+        "reg": {
+          "matchedPairs": 77,
+          "maxResidualMM": 18.772275410809808,
+          "phaseOffsetMM": -6.654909367060924
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_angle",
+          "seam_along",
+          "seam_overlap",
+          "stripe_mismatch"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "placement": {
+        "i": 1,
+        "pair": 1,
+        "mode": "free",
+        "x": 243.69176432210952,
+        "y": -21.914381239563227,
+        "theta": -0.037370963358436926
+      },
+      "reference": {
+        "i": 1,
+        "pair": "P02",
+        "mode": "free",
+        "pose": {
+          "x": 243.69176432210952,
+          "y": -21.914381239563227,
+          "theta": -0.037370963358436926
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 32.49678619881364,
+          "angleDeg": 2.1411984767764816,
+          "alongMM": -22.362728423407894,
+          "overlapMM": 656.1631848234597,
+          "seamLengthMM": 679
+        },
+        "reg": {
+          "matchedPairs": 96,
+          "maxResidualMM": 61.08639579217469,
+          "phaseOffsetMM": -22.597328053823873
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_angle",
+          "seam_along",
+          "seam_overlap",
+          "stripe_mismatch"
+        ]
+      },
+      "nativeBatch": {
+        "i": 1,
+        "pair": "P02",
+        "mode": "free",
+        "pose": {
+          "x": 243.69176432210952,
+          "y": -21.914381239563227,
+          "theta": -0.037370963358436926
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 32.49678619881364,
+          "angleDeg": 2.1411984767764816,
+          "alongMM": -22.362728423407894,
+          "overlapMM": 656.1631848234597,
+          "seamLengthMM": 679
+        },
+        "reg": {
+          "matchedPairs": 96,
+          "maxResidualMM": 61.08639579217469,
+          "phaseOffsetMM": -22.597328053823873
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_angle",
+          "seam_along",
+          "seam_overlap",
+          "stripe_mismatch"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "placement": {
+        "i": 2,
+        "pair": 2,
+        "mode": "edge",
+        "x": 235.839814838022,
+        "y": 2.178103655576706,
+        "theta": 0.0035986534979057013
+      },
+      "reference": {
+        "i": 2,
+        "pair": "P03",
+        "mode": "edge",
+        "pose": {
+          "x": 235.839814838022,
+          "y": 2.178103655576706,
+          "theta": 0.0035986534979057013
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 28.314097426809234,
+          "angleDeg": 0.20618765735998823,
+          "alongMM": 2.228484695805565,
+          "overlapMM": 701.7715153041944,
+          "seamLengthMM": 704
+        },
+        "reg": {
+          "matchedPairs": 87,
+          "maxResidualMM": 30.905775734295332,
+          "phaseOffsetMM": 2.2262313448196664
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_angle",
+          "seam_along",
+          "stripe_mismatch"
+        ]
+      },
+      "nativeBatch": {
+        "i": 2,
+        "pair": "P03",
+        "mode": "edge",
+        "pose": {
+          "x": 235.839814838022,
+          "y": 2.178103655576706,
+          "theta": 0.0035986534979057013
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 28.314097426809234,
+          "angleDeg": 0.20618765735998823,
+          "alongMM": 2.228484695805565,
+          "overlapMM": 701.7715153041944,
+          "seamLengthMM": 704
+        },
+        "reg": {
+          "matchedPairs": 87,
+          "maxResidualMM": 30.905775734295332,
+          "phaseOffsetMM": 2.2262313448196664
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_angle",
+          "seam_along",
+          "stripe_mismatch"
+        ]
+      }
+    },
+    {
+      "index": 48,
+      "placement": {
+        "i": 48,
+        "pair": 12,
+        "mode": "seam",
+        "x": 224.11491562500595,
+        "y": -1.0154776867479085,
+        "theta": -0.00009700207871260224
+      },
+      "reference": {
+        "i": 48,
+        "pair": "P13",
+        "mode": "seam",
+        "pose": {
+          "x": 224.11491562500595,
+          "y": -1.0154776867479085,
+          "theta": -0.00009700207871260224
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 1.1150141702539569,
+          "angleDeg": 0.00555780971422817,
+          "alongMM": -1.0164477075335132,
+          "overlapMM": 686.9835490556318,
+          "seamLengthMM": 688
+        },
+        "reg": {
+          "matchedPairs": 42,
+          "maxResidualMM": 7.082555808068284,
+          "phaseOffsetMM": 6.983550674049127
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_along",
+          "stripe_mismatch"
+        ]
+      },
+      "nativeBatch": {
+        "i": 48,
+        "pair": "P13",
+        "mode": "seam",
+        "pose": {
+          "x": 224.11491562500595,
+          "y": -1.0154776867479085,
+          "theta": -0.00009700207871260224
+        },
+        "crossings": [],
+        "crossingCount": 0,
+        "seam": {
+          "gapMM": 1.1150141702539569,
+          "angleDeg": 0.00555780971422817,
+          "alongMM": -1.0164477075335132,
+          "overlapMM": 686.9835490556318,
+          "seamLengthMM": 688
+        },
+        "reg": {
+          "matchedPairs": 42,
+          "maxResidualMM": 7.082555808068284,
+          "phaseOffsetMM": 6.983550674049127
+        },
+        "sewable": false,
+        "reasons": [
+          "seam_gap",
+          "seam_along",
+          "stripe_mismatch"
+        ]
+      }
+    }
+  ]
+}

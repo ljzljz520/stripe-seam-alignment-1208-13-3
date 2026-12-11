@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>条纹布对花操作台 · 原生几何计算</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <rect x="2" y="3" width="12" height="26" rx="1.5" fill="#cfe0ff" stroke="#2f6fed" stroke-width="1.4"/>
+          <rect x="18" y="3" width="12" height="26" rx="1.5" fill="#f6d6d1" stroke="#d24b3a" stroke-width="1.4"/>
+          <g stroke="#1e293b" stroke-width="1.1">
+            <line x1="2" y1="9" x2="14" y2="9"/><line x1="2" y1="15" x2="14" y2="15"/><line x1="2" y1="21" x2="14" y2="21"/><line x1="2" y1="27" x2="14" y2="27"/>
+            <line x1="18" y1="9" x2="30" y2="9"/><line x1="18" y1="15" x2="30" y2="15"/><line x1="18" y1="21" x2="30" y2="21"/><line x1="18" y1="27" x2="30" y2="27"/>
+          </g>
+          <line x1="16" y1="2" x2="16" y2="30" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="3 2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>条纹布对花操作台</h1>
+        <p>两块裁片并排摆位 · 平移 / 旋转 · 实时核对两条走针缝线与条纹交点（单位 mm）</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="reportChip" class="report-chip" title="最近一次 60000 摆位验收报告">验收报告：未运行</span>
+      <button id="btnRunAcceptance" class="btn btn-primary">运行 6 万次双引擎验收</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left-panel">
+      <section class="card">
+        <div class="card-head">
+          <h2>条纹纸样（18 对）</h2>
+          <span class="hint">P01–P18</span>
+        </div>
+        <div id="pairList" class="pair-list"></div>
+      </section>
+
+      <section class="card trap-card" id="trapCard">
+        <div class="card-head"><h2>假对齐监测</h2><span id="trapCount" class="badge badge-warn">—</span></div>
+        <div id="trapBody" class="trap-body">加载检测结果…</div>
+      </section>
+    </aside>
+
+    <section class="center-col">
+      <div class="card canvas-card">
+        <div class="canvas-toolbar">
+          <div class="canvas-title">
+            <strong id="canvasPairName">—</strong>
+            <span id="canvasMode" class="mode-tag">—</span>
+          </div>
+          <div class="canvas-tools">
+            <button id="btnFit" class="btn btn-ghost" title="适应视图（双击画布同效）">适应视图</button>
+            <button id="btnZoomOut" class="btn btn-ghost">−</button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button id="btnZoomIn" class="btn btn-ghost">＋</button>
+            <label class="grid-toggle"><input type="checkbox" id="chkGrid" checked /> 毫米网格</label>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="benchCanvas"></canvas>
+          <div id="hoverTip" class="hover-tip" hidden></div>
+          <div id="dragHint" class="drag-hint">拖动右裁片平移 · 拖空白平移视图 · 滚轮缩放 · 双击适应</div>
+          <div id="queryStatus" class="query-status"></div>
+        </div>
+        <div class="legend">
+          <span><i class="sw sw-edge"></i>外边沿（裁片边界）</span>
+          <span><i class="sw sw-seam-a"></i>左片缝线 A</span>
+          <span><i class="sw sw-seam-b"></i>右片缝线 R</span>
+          <span><i class="sw sw-tick-a"></i>A 条纹×缝线读数</span>
+          <span><i class="sw sw-tick-b"></i>R 条纹×缝线读数</span>
+          <span><i class="sw sw-cross"></i>条纹相交点</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel right-panel">
+      <section class="card verdict-card" id="verdictCard">
+        <div class="verdict-main">
+          <div id="verdictBadge" class="verdict-badge verdict-unknown">待计算</div>
+          <div class="verdict-meta">
+            <div>相交条纹对 <strong id="mCrossCount">–</strong></div>
+            <div>同序号对位 <strong id="mMatched">–</strong> 组</div>
+          </div>
+        </div>
+        <ul id="reasonList" class="reason-list"></ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>摆位控制（R 裁片）</h2></div>
+        <div class="pose-controls">
+          <div class="ctrl-row">
+            <label for="xRange">平移 X <em>mm</em></label>
+            <input type="range" id="xRange" min="0" max="400" step="0.1" value="240" />
+            <input type="number" id="xNum" class="num-input" step="0.1" value="240" />
+          </div>
+          <div class="ctrl-row">
+            <label for="yRange">平移 Y <em>mm</em></label>
+            <input type="range" id="yRange" min="-100" max="100" step="0.1" value="0" />
+            <input type="number" id="yNum" class="num-input" step="0.1" value="0" />
+          </div>
+          <div class="ctrl-row">
+            <label for="tRange">旋转 θ <em>°</em></label>
+            <input type="range" id="tRange" min="-12" max="12" step="0.05" value="0" />
+            <input type="number" id="tNum" class="num-input" step="0.05" value="0" />
+          </div>
+        </div>
+        <div class="pose-buttons">
+          <button class="btn btn-secondary" id="btnEdgePose">对齐外边沿</button>
+          <button class="btn btn-secondary" id="btnSeamPose">对齐缝线</button>
+          <button class="btn btn-warn" id="btnCompensate" title="沿缝线补偿半个条纹循环">半格补偿</button>
+          <button class="btn btn-ghost" id="btnReset">复位</button>
+        </div>
+        <p class="key-hint">键盘：方向键微调 0.1 mm（Shift 为 1 mm）；Q / E 旋转 0.05°（Shift 0.5°）</p>
+      </section>
+
+      <section class="card metrics-card">
+        <div class="card-head"><h2>对齐读数（实时几何）</h2><span class="hint">容差见括号</span></div>
+        <table class="metric-table">
+          <tbody>
+            <tr><td>拼合外边沿间距</td><td id="mOuterGap">–</td><td class="tol">齐平位≈0</td></tr>
+            <tr><td>缝线法向间距</td><td id="mSeamGap">–</td><td class="tol">≤ 0.20 mm</td></tr>
+            <tr><td>缝线夹角</td><td id="mSeamAngle">–</td><td class="tol">≤ 0.08°</td></tr>
+            <tr><td>缝线沿轴错位</td><td id="mSeamAlong">–</td><td class="tol">≤ 0.50 mm</td></tr>
+            <tr><td>缝线段重叠</td><td id="mSeamOverlap">–</td><td class="tol">≥ 99%</td></tr>
+            <tr><td>条纹对位最大残差</td><td id="mRegMax">–</td><td class="tol">≤ 0.50 mm</td></tr>
+            <tr><td>系统性相位偏移</td><td id="mPhaseOffset">–</td><td class="tol">正常 ≈ 0</td></tr>
+          </tbody>
+        </table>
+        <details class="pairs-details">
+          <summary>缝线交点配对明细（残差最大在前）</summary>
+          <div class="pairs-table-wrap">
+            <table class="pairs-table">
+              <thead><tr><th>条纹 A</th><th>条纹 R</th><th>残差 mm</th><th>沿向 mm</th></tr></thead>
+              <tbody id="pairsBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <div id="reportModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2>60,000 次摆位 · 双引擎验收报告</h2>
+        <button id="btnCloseModal" class="btn btn-ghost">关闭</button>
+      </div>
+      <div id="reportBody" class="report-body">加载中…</div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
